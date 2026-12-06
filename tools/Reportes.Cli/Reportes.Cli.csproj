@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reportes.Data\Reportes.Data.csproj" />
+    <ProjectReference Include="..\..\src\Reportes.Export\Reportes.Export.csproj" />
+  </ItemGroup>
+</Project>

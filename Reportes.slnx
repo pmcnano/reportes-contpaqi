@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reportes.App/Reportes.App.csproj" />
+    <Project Path="src/Reportes.Core/Reportes.Core.csproj" />
+    <Project Path="src/Reportes.Data/Reportes.Data.csproj" />
+    <Project Path="src/Reportes.Export/Reportes.Export.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Reportes.App.Tests/Reportes.App.Tests.csproj" />
+    <Project Path="tests/Reportes.Core.Tests/Reportes.Core.Tests.csproj" />
+    <Project Path="tests/Reportes.Data.Tests/Reportes.Data.Tests.csproj" />
+    <Project Path="tests/Reportes.Export.Tests/Reportes.Export.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Reportes.Cli/Reportes.Cli.csproj" />
+  </Folder>
+</Solution>

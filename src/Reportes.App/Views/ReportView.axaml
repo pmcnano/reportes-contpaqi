@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reportes.App.ViewModels"
+             x:Class="Reportes.App.Views.ReportView"
+             x:Name="Root"
+             x:DataType="vm:ReportViewModel">
+  <DockPanel Margin="28,22,28,24">
+    <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,16">
+      <TextBlock Classes="h1" Text="{Binding Title}" />
+      <TextBlock Classes="muted" Text="{Binding Description}" />
+    </StackPanel>
+
+    <Border DockPanel.Dock="Top" Classes="card" Padding="16" Margin="0,0,0,12">
+      <StackPanel Spacing="12">
+        <ItemsControl ItemsSource="{Binding PresetOptions}" IsVisible="{Binding ShowDateRange}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PresetOption">
+              <Button Classes="pill" Classes.active="{Binding IsActive}" Content="{Binding Label}"
+                      Command="{Binding #Root.((vm:ReportViewModel)DataContext).ApplyPresetCommand}"
+                      CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <WrapPanel>
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowDateRange}">
+            <TextBlock Classes="label" Text="Desde" />
+            <CalendarDatePicker SelectedDate="{Binding StartDate}" Width="150"
+                                SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowDateRange}">
+            <TextBlock Classes="label" Text="Hasta" />
+            <CalendarDatePicker SelectedDate="{Binding EndDate}" Width="150"
+                                SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowYear}">
+            <TextBlock Classes="label" Text="Año" />
+            <NumericUpDown Value="{Binding Year}" Minimum="2000" Maximum="2099" Increment="1"
+                           FormatString="0" Width="150" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowPartySearch}">
+            <TextBlock Classes="label" Text="{Binding PartyLabel}" />
+            <AutoCompleteBox x:Name="PartyPicker" Width="300" FilterMode="None"
+                             MinimumPrefixLength="2" MinimumPopulateDelay="0:0:0.3"
+                             SelectedItem="{Binding SelectedParty}"
+                             PlaceholderText="Escribe parte del nombre o el código" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowProduct}">
+            <TextBlock Classes="label" Text="Producto (empieza con)" />
+            <TextBox Text="{Binding Product}" Width="200" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowProductCode}">
+            <TextBlock Classes="label" Text="Código (empieza con)" />
+            <TextBox Text="{Binding ProductCode}" Width="160" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowAsOfDate}">
+            <TextBlock Classes="label" Text="Existencia al" />
+            <CalendarDatePicker SelectedDate="{Binding AsOfDate}" Width="150"
+                                SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" />
+          </StackPanel>
+          <CheckBox Content="Incluir existencia cero" IsChecked="{Binding IncludeZero}"
+                    IsVisible="{Binding ShowIncludeZero}" VerticalAlignment="Bottom"
+                    Margin="0,0,12,4" />
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowCustomer}">
+            <TextBlock Classes="label" Text="Cliente (empieza con)" />
+            <TextBox Text="{Binding Customer}" Width="220" />
+          </StackPanel>
+          <StackPanel Margin="0,0,12,0" IsVisible="{Binding ShowBranch}">
+            <TextBlock Classes="label" Text="Sucursal" />
+            <ComboBox ItemsSource="{Binding BranchOptions}" SelectedItem="{Binding SelectedBranch}"
+                      Width="170">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:BranchOption">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+            <Button Content="Aplicar" Classes="accent" IsDefault="True" MinWidth="90"
+                    HorizontalContentAlignment="Center" Command="{Binding RunCommand}" />
+            <Button Content="Cancelar" Command="{Binding RunCancelCommand}"
+                    IsVisible="{Binding IsRunning}" />
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Classes="notice info" Margin="0,0,0,12"
+            IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" />
+    </Border>
+    <Border DockPanel.Dock="Top" Classes="notice error" Margin="0,0,0,12"
+            IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Classes="error" Text="{Binding Error}" />
+    </Border>
+
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <TextBox Text="{Binding Search}" Width="230" PlaceholderText="Buscar en resultados"
+                 IsVisible="{Binding !ShowEmpty}">
+          <TextBox.InnerLeftContent>
+            <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="8,0,0,0"
+                  Stroke="{StaticResource InkSubtle}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <Button Command="{Binding ExportCsvCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Classes="icon" Data="{StaticResource IconDownload}" />
+            <TextBlock Text="CSV" />
+          </StackPanel>
+        </Button>
+        <Button Command="{Binding ExportXlsxCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Classes="icon" Data="{StaticResource IconDownload}" />
+            <TextBlock Text="Excel" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <TextBlock Classes="h2" Text="{Binding Summary}" />
+        <TextBlock Classes="muted" Text="{Binding Status}" VerticalAlignment="Center" />
+      </StackPanel>
+    </DockPanel>
+
+    <Border Classes="card" ClipToBounds="True">
+      <Panel>
+        <DataGrid x:Name="Grid" ItemsSource="{Binding GridRows}" IsReadOnly="True"
+                  FrozenColumnCount="1" CanUserSortColumns="True" CanUserReorderColumns="False"
+                  SelectionMode="Extended" ClipboardCopyMode="IncludeHeader"
+                  GridLinesVisibility="Horizontal" BorderThickness="0"
+                  IsVisible="{Binding !ShowEmpty}" />
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                    IsVisible="{Binding ShowEmpty}">
+          <Path Data="{StaticResource IconEmpty}" Stroke="{StaticResource InkSubtle}"
+                StrokeThickness="1.6" StrokeJoin="Round" Width="40" Height="40"
+                Stretch="Uniform" />
+          <TextBlock Classes="h2" Text="Sin resultados" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" HorizontalAlignment="Center"
+                     Text="Prueba con otro rango de fechas o quita algún filtro." />
+        </StackPanel>
+        <Border Background="#B3FFFFFF" IsVisible="{Binding IsRunning}">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+            <TextBlock Classes="muted" Text="Cargando…" HorizontalAlignment="Center" />
+            <ProgressBar IsIndeterminate="True" Width="220" />
+          </StackPanel>
+        </Border>
+      </Panel>
+    </Border>
+  </DockPanel>
+</UserControl>

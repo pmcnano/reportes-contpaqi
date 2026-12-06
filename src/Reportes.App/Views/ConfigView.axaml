@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reportes.App.ViewModels"
+             x:Class="Reportes.App.Views.ConfigView"
+             x:DataType="vm:ConfigViewModel">
+  <UserControl.Styles>
+    <Style Selector="Grid.row">
+      <Setter Property="MinHeight" Value="34" />
+    </Style>
+    <Style Selector="Grid.row > TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.row > CheckBox">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style Selector="Grid.head > TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource InkMuted}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel Margin="28,22,28,24">
+    <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,16">
+      <TextBlock Classes="h1" Text="Configuración de la empresa" />
+      <TextBlock Classes="muted"
+                 Text="Qué conceptos cuenta cada reporte y qué almacenes son sucursales." />
+    </StackPanel>
+
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Content="Cancelar" Command="{Binding CancelCommand}" />
+        <Button Content="Guardar" Classes="accent" MinWidth="100"
+                HorizontalContentAlignment="Center" Command="{Binding SaveCommand}" />
+      </StackPanel>
+      <Button Content="Usar valores detectados" Command="{Binding UseDetectedCommand}" />
+    </DockPanel>
+
+    <Border DockPanel.Dock="Top" Classes="notice error" Margin="0,0,0,12"
+            IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Classes="error" Text="{Binding Error}" />
+    </Border>
+
+    <Panel>
+      <ScrollViewer IsVisible="{Binding !IsLoading}">
+        <StackPanel Spacing="16">
+          <Border Classes="card" Padding="20,16">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" Text="Conceptos de venta" />
+              <TextBlock Classes="muted" FontSize="12">
+                «Ventas» alimenta los reportes por mes, los tops y el tablero. «Reporte de Ventas»
+                es el detalle por partida. «En negativo» resta el concepto, como las devoluciones.
+              </TextBlock>
+              <Grid Classes="head" ColumnDefinitions="*,190,100,80,140,100">
+                <TextBlock Text="Concepto" />
+                <TextBlock Grid.Column="1" Text="Tipo" />
+                <TextBlock Grid.Column="2" Text="Documentos" TextAlignment="Right" />
+                <TextBlock Grid.Column="3" Text="Ventas" TextAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="Reporte de Ventas" TextAlignment="Center" />
+                <TextBlock Grid.Column="5" Text="En negativo" TextAlignment="Center" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding SalesConcepts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ConceptChoice">
+                    <Grid Classes="row" ColumnDefinitions="*,190,100,80,140,100">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Classes="muted" Text="{Binding TypeName}" />
+                      <TextBlock Grid.Column="2" Text="{Binding Documents, StringFormat={}{0:N0}}"
+                                 TextAlignment="Right" />
+                      <CheckBox Grid.Column="3" IsChecked="{Binding InSales}" />
+                      <CheckBox Grid.Column="4" IsChecked="{Binding InDetail}" />
+                      <CheckBox Grid.Column="5" IsChecked="{Binding IsNegative}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="20,16">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" Text="Conceptos de compra" />
+              <TextBlock Classes="muted" FontSize="12"
+                         Text="Los que cuenta el Reporte de Compras." />
+              <Grid Classes="head" ColumnDefinitions="*,190,100,80">
+                <TextBlock Text="Concepto" />
+                <TextBlock Grid.Column="1" Text="Tipo" />
+                <TextBlock Grid.Column="2" Text="Documentos" TextAlignment="Right" />
+                <TextBlock Grid.Column="3" Text="Compras" TextAlignment="Center" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding PurchaseConcepts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ConceptChoice">
+                    <Grid Classes="row" ColumnDefinitions="*,190,100,80">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Classes="muted" Text="{Binding TypeName}" />
+                      <TextBlock Grid.Column="2" Text="{Binding Documents, StringFormat={}{0:N0}}"
+                                 TextAlignment="Right" />
+                      <CheckBox Grid.Column="3" IsChecked="{Binding InPurchases}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="20,16">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" Text="Sucursales" />
+              <TextBlock Classes="muted" FontSize="12"
+                         Text="Los almacenes que aparecen como sucursal en los filtros." />
+              <ItemsControl ItemsSource="{Binding Warehouses}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WarehouseChoice">
+                    <Grid Classes="row" ColumnDefinitions="*,260">
+                      <CheckBox IsChecked="{Binding IsBranch}" Content="{Binding Name}"
+                                HorizontalAlignment="Left" />
+                      <TextBlock Grid.Column="1" Classes="muted" TextAlignment="Right"
+                                 Text="{Binding RecentSalesLines,
+                                        StringFormat={}{0:N0} partidas facturadas en el año}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Width="260"
+                  IsVisible="{Binding IsLoading}">
+        <TextBlock Classes="muted" HorizontalAlignment="Center"
+                   Text="Leyendo los conceptos y almacenes…" />
+        <ProgressBar IsIndeterminate="True" />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

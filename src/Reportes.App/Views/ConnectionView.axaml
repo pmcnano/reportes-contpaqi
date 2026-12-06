@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reportes.App.ViewModels"
+             xmlns:data="using:Reportes.Data"
+             x:Class="Reportes.App.Views.ConnectionView"
+             x:DataType="vm:ConnectionViewModel">
+  <ScrollViewer>
+    <Border Classes="card" Width="440" Padding="32" Margin="24" CornerRadius="14"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            BoxShadow="0 12 32 0 #14101828">
+      <StackPanel Spacing="16">
+        <Image Source="/Assets/app-icon.png" Width="44" Height="44" HorizontalAlignment="Left" />
+        <StackPanel Spacing="4">
+          <TextBlock Classes="h1" Text="Conectar a CONTPAQi" />
+          <TextBlock Classes="muted"
+                     Text="El SQL Server donde está CONTPAQi. La aplicación solo lee datos." />
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Classes="label" Text="Servidor" />
+          <TextBox Text="{Binding Server}"
+                   PlaceholderText="SERVIDOR\COMPAC o 192.168.1.10,1433" />
+        </StackPanel>
+
+        <CheckBox Content="Usar autenticación de Windows" IsChecked="{Binding UseWindowsAuth}"
+                  IsVisible="{x:Static vm:ConnectionViewModel.IsWindowsAuthAvailable}" />
+
+        <Grid ColumnDefinitions="*,12,*" IsEnabled="{Binding !UseWindowsAuth}">
+          <StackPanel>
+            <TextBlock Classes="label" Text="Usuario" />
+            <TextBox Text="{Binding User}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Classes="label" Text="Contraseña" />
+            <TextBox Text="{Binding Password}" PasswordChar="•" />
+          </StackPanel>
+        </Grid>
+
+        <Border Classes="notice error"
+                IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Classes="error" Text="{Binding Error}" />
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Probar conexión" Command="{Binding TestConnectionCommand}"
+                  IsDefault="{Binding !HasCompanies}" />
+          <Button Content="Cancelar" Command="{Binding TestConnectionCancelCommand}"
+                  IsVisible="{Binding IsBusy}" />
+        </StackPanel>
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+
+        <StackPanel Spacing="12" IsVisible="{Binding HasCompanies}">
+          <Rectangle Height="1" Fill="{StaticResource Line}" />
+          <StackPanel>
+            <TextBlock Classes="label" Text="Empresa" />
+            <ComboBox ItemsSource="{Binding Companies}"
+                      SelectedItem="{Binding SelectedCompany}"
+                      HorizontalAlignment="Stretch" PlaceholderText="Elige la empresa">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="data:Company">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Classes="muted" FontSize="11" Text="{Binding Database}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <Button Content="Entrar" Classes="accent" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  Command="{Binding ContinueCommand}" IsDefault="{Binding HasCompanies}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reportes.App.ViewModels"
+             xmlns:views="using:Reportes.App.Views"
+             xmlns:data="using:Reportes.Data"
+             x:Class="Reportes.App.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+  <Grid ColumnDefinitions="260,*">
+    <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}"
+            BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="20,18,20,4">
+          <Image Source="/Assets/app-icon.png" Width="28" Height="28" />
+          <TextBlock Text="Reportes" FontSize="17" FontWeight="SemiBold"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" Margin="12" Padding="12" CornerRadius="10"
+                Background="{StaticResource SurfaceMuted}" BorderBrush="{StaticResource Line}"
+                BorderThickness="1">
+          <StackPanel Spacing="2">
+            <StackPanel IsVisible="{Binding !CanSwitchCompany}">
+              <TextBlock Text="{Binding Session.Company.Name}" FontWeight="SemiBold"
+                         TextWrapping="Wrap" />
+              <TextBlock Classes="muted" FontSize="12" Text="{Binding Session.Company.Database}" />
+            </StackPanel>
+            <ComboBox ItemsSource="{Binding Companies}" SelectedItem="{Binding CurrentCompany}"
+                      HorizontalAlignment="Stretch" IsVisible="{Binding CanSwitchCompany}"
+                      ToolTip.Tip="Cambiar de empresa">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="data:Company">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" FontSize="11" Text="{Binding Database}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding Session.Connection.Server}" />
+            <Button Classes="link" Content="Configurar conceptos y sucursales" FontSize="12"
+                    Margin="0,6,0,0" Command="{Binding OpenConfigCommand}" />
+            <Button Classes="link" Content="Cambiar conexión" FontSize="12"
+                    Command="{Binding ChangeConnectionCommand}" />
+          </StackPanel>
+        </Border>
+
+        <ScrollViewer>
+          <StackPanel IsEnabled="{Binding !IsLoading}">
+          <Button Classes="nav" Classes.selected="{Binding IsDashboardSelected}" Margin="8,12,8,1"
+                  Command="{Binding ShowDashboardCommand}">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="title" Text="Tablero" />
+              <TextBlock Classes="muted" FontSize="12"
+                         Text="Ventas, unidades y clientes del año." />
+            </StackPanel>
+          </Button>
+          <ItemsControl ItemsSource="{Binding Sections}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReportSection">
+                <StackPanel>
+                  <TextBlock Classes="section"
+                             Text="{Binding Title, Converter={x:Static views:Converters.Upper}}" />
+                  <ItemsControl ItemsSource="{Binding Entries}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ReportEntry">
+                        <Button Classes="nav" Classes.selected="{Binding IsSelected}"
+                                Command="{Binding OpenCommand}">
+                          <StackPanel Spacing="2">
+                            <TextBlock Classes="title" Text="{Binding Title}" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Description}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Panel Grid.Column="1">
+      <ContentControl Content="{Binding Page}" />
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Width="260"
+                  IsVisible="{Binding IsLoading}">
+        <TextBlock Classes="muted" HorizontalAlignment="Center"
+                   Text="Leyendo la configuración de la empresa…" />
+        <ProgressBar IsIndeterminate="True" />
+      </StackPanel>
+      <Border Classes="notice error" Margin="32" MaxWidth="560"
+              HorizontalAlignment="Center" VerticalAlignment="Center"
+              IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Classes="error" Text="{Binding Error}" />
+      </Border>
+    </Panel>
+  </Grid>
+</UserControl>

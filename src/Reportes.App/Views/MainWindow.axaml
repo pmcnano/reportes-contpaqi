@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Reportes.App.ViewModels"
+        x:Class="Reportes.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="Reportes para CONTPAQi"
+        Width="1200" Height="760" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+  <Panel>
+    <ContentControl Content="{Binding CurrentPage}" />
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12"
+                IsVisible="{Binding CurrentPage, Converter={x:Static ObjectConverters.IsNull}}">
+      <Image Source="/Assets/app-icon.png" Width="48" Height="48" />
+      <TextBlock Text="Conectando…" Classes="muted" HorizontalAlignment="Center" />
+    </StackPanel>
+  </Panel>
+</Window>

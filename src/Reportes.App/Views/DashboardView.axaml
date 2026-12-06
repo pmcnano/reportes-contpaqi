@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reportes.App.ViewModels"
+             xmlns:charts="using:Reportes.App.Controls"
+             x:Class="Reportes.App.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.change">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.change.up">
+      <Setter Property="Foreground" Value="#067647" />
+    </Style>
+    <Style Selector="TextBlock.change.down">
+      <Setter Property="Foreground" Value="{StaticResource Danger}" />
+    </Style>
+    <Style Selector="TextBlock.change.flat">
+      <Setter Property="Foreground" Value="{StaticResource InkMuted}" />
+    </Style>
+    <Style Selector="Border.key">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="3" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.month > TextBlock">
+      <Setter Property="Margin" Value="0,5" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <ScrollViewer>
+      <StackPanel Margin="28,22,28,24" Spacing="16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8"
+                      VerticalAlignment="Bottom">
+            <TextBlock Classes="label" Text="Año" VerticalAlignment="Center" Margin="0" />
+            <NumericUpDown Value="{Binding Year}" Minimum="2000" Maximum="{Binding MaxYear}"
+                           Increment="1" FormatString="0" Width="130" />
+            <Button Content="Ver" Classes="accent" MinWidth="70"
+                    HorizontalContentAlignment="Center" Command="{Binding LoadCommand}" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Classes="h1" Text="Tablero" />
+            <TextBlock Classes="muted" Text="El año de un vistazo, comparado con el anterior." />
+          </StackPanel>
+        </DockPanel>
+
+        <Border Classes="notice error"
+                IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Classes="error" Text="{Binding Error}" />
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-12,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:KpiTile">
+              <Border Classes="card" Padding="18,16" Margin="0,0,12,0">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="label" Text="{Binding Label}" Margin="0" />
+                  <WrapPanel>
+                    <TextBlock Text="{Binding Value}" FontSize="26" FontWeight="SemiBold"
+                               Margin="0,0,10,0" />
+                    <TextBlock Classes="change" Text="{Binding Change}" VerticalAlignment="Bottom"
+                               Margin="0,0,0,4"
+                               Classes.up="{Binding Trend, Converter={x:Static vm:TrendIs.Up}}"
+                               Classes.down="{Binding Trend, Converter={x:Static vm:TrendIs.Down}}"
+                               Classes.flat="{Binding Trend,
+                                              Converter={x:Static vm:TrendIs.Flat}}" />
+                  </WrapPanel>
+                  <TextBlock Classes="muted" FontSize="12" Text="{Binding Comparison}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Classes="card" Padding="20,16">
+          <StackPanel Spacing="12">
+            <DockPanel>
+              <ToggleButton DockPanel.Dock="Right" Content="Ver como tabla"
+                            IsChecked="{Binding ShowTable}" FontSize="12" />
+              <StackPanel Spacing="6">
+                <TextBlock Classes="h2" Text="{Binding MonthlyTitle}" />
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="key" Background="#257DE0" />
+                    <TextBlock FontSize="12" Text="{Binding Monthly.Year}" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="key" Background="#98A2B3" />
+                    <TextBlock FontSize="12" Text="{Binding Monthly.PreviousYear}" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6"
+                              IsVisible="{Binding Monthly.MonthInProgress,
+                                          Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Line StartPoint="0,1.5" EndPoint="16,1.5" Stroke="#257DE0"
+                          StrokeThickness="2" StrokeDashArray="1.5,1" VerticalAlignment="Center" />
+                    <TextBlock FontSize="12" Classes="muted" Text="mes en curso" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </DockPanel>
+            <charts:LineChart Data="{Binding Monthly}" Height="280"
+                              IsVisible="{Binding !ShowTable}" />
+            <ItemsControl ItemsSource="{Binding MonthlyRows}" IsVisible="{Binding ShowTable}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MonthRow">
+                  <Grid Classes="month" ColumnDefinitions="80,160,160">
+                    <TextBlock Text="{Binding Month}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Current}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Previous}"
+                               TextAlignment="Right" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="20,16">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h2"
+                       Text="{Binding TopsYear, StringFormat=Top 10 productos por ventas · {0}}" />
+            <charts:BarChart Items="{Binding TopProductsBySales}" Money="True" />
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,16,*">
+          <Border Classes="card" Padding="20,16">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="h2"
+                         Text="{Binding TopsYear, StringFormat=Top 10 clientes · {0}}" />
+              <charts:BarChart Items="{Binding TopCustomers}" Money="True" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="card" Padding="20,16">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="h2"
+                         Text="{Binding TopsYear,
+                                StringFormat=Top 10 productos por unidades · {0}}" />
+              <charts:BarChart Items="{Binding TopProductsByUnits}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Background="#B3F5F6F8" IsVisible="{Binding IsLoading}">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+        <TextBlock Classes="muted" Text="Cargando el tablero…" HorizontalAlignment="Center" />
+        <ProgressBar IsIndeterminate="True" Width="220" />
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>
