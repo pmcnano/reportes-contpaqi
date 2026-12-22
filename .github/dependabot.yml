@@ -10,6 +10,8 @@ updates:
         patterns: ["Avalonia*"]
       tests:
         patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "coverlet.*"]
+        # Avalonia.Headless.XUnit doesn't support xunit.v3 4 yet; on its own it can't hold up the rest.
+        exclude-patterns: ["xunit.v3*"]
 
   - package-ecosystem: github-actions
     directory: "/"
